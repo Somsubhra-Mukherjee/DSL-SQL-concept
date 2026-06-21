@@ -1,0 +1,4 @@
+,Exact Match (%),Structural Accuracy (%),Hallucination Rate (%),Average Generation Length
+Gemma3,20.0,92.6,53.0,99.38
+SQL-NL,11.0,96.22,100.0,34.85
+SQL-DSL,31.0,98.67,42.0,50.33

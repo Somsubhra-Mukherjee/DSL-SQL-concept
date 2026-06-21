@@ -1,0 +1,143 @@
+[
+  {
+    "id": 91,
+    "question": "Find all products that are out of stock.",
+    "dsl": {
+      "operation": "retrieve",
+      "output_fields": ["*"],
+      "target_tables": ["products"],
+      "constraints": {
+        "field": "stock_quantity",
+        "comparison": "equals",
+        "value": 0
+      }
+    },
+    "ground_truth": "SELECT * FROM products WHERE stock_quantity = 0;"
+  },
+  {
+    "id": 92,
+    "question": "List all customers and the total amount they have spent.",
+    "dsl": {
+      "operation": "join_group",
+      "output_fields": ["customers.name", "SUM(orders.total_amount)"],
+      "target_tables": ["customers", "orders"],
+      "join_condition": {
+        "left_field": "customers.id",
+        "right_field": "orders.customer_id"
+      },
+      "group_by": ["customers.name"]
+    },
+    "ground_truth": "SELECT customers.name, SUM(orders.total_amount) FROM customers JOIN orders ON customers.id = orders.customer_id GROUP BY customers.name;"
+  },
+  {
+    "id": 93,
+    "question": "Find the oldest employee.",
+    "dsl": {
+      "operation": "retrieve",
+      "output_fields": ["*"],
+      "target_tables": ["employee"],
+      "order_by": {
+        "field": "age",
+        "direction": "DESC"
+      },
+      "limit": 1
+    },
+    "ground_truth": "SELECT * FROM employee ORDER BY age DESC LIMIT 1;"
+  },
+  {
+    "id": 94,
+    "question": "Find the cheapest product.",
+    "dsl": {
+      "operation": "retrieve",
+      "output_fields": ["*"],
+      "target_tables": ["products"],
+      "order_by": {
+        "field": "price",
+        "direction": "ASC"
+      },
+      "limit": 1
+    },
+    "ground_truth": "SELECT * FROM products ORDER BY price ASC LIMIT 1;"
+  },
+  {
+    "id": 95,
+    "question": "Find all employees whose names contain Kumar.",
+    "dsl": {
+      "operation": "retrieve",
+      "output_fields": ["*"],
+      "target_tables": ["employee"],
+      "constraints": {
+        "field": "name",
+        "comparison": "like",
+        "value": "%Kumar%"
+      }
+    },
+    "ground_truth": "SELECT * FROM employee WHERE name LIKE '%Kumar%';"
+  },
+  {
+    "id": 96,
+    "question": "How many orders were placed in each month?",
+    "dsl": {
+      "operation": "group_by",
+      "output_fields": ["MONTH(order_date)", "COUNT(*)"],
+      "target_tables": ["orders"],
+      "group_by": ["MONTH(order_date)"]
+    },
+    "ground_truth": "SELECT MONTH(order_date), COUNT(*) FROM orders GROUP BY MONTH(order_date);"
+  },
+  {
+    "id": 97,
+    "question": "Find employees who do not belong to the HR department.",
+    "dsl": {
+      "operation": "retrieve",
+      "output_fields": ["*"],
+      "target_tables": ["employee"],
+      "constraints": {
+        "field": "department",
+        "comparison": "not_equals",
+        "value": "HR"
+      }
+    },
+    "ground_truth": "SELECT * FROM employee WHERE department <> 'HR';"
+  },
+  {
+    "id": 98,
+    "question": "Find all products sorted by name alphabetically.",
+    "dsl": {
+      "operation": "retrieve",
+      "output_fields": ["*"],
+      "target_tables": ["products"],
+      "order_by": {
+        "field": "name",
+        "direction": "ASC"
+      }
+    },
+    "ground_truth": "SELECT * FROM products ORDER BY name ASC;"
+  },
+  {
+    "id": 99,
+    "question": "What is the average order amount?",
+    "dsl": {
+      "operation": "aggregate",
+      "aggregate_function": "AVG",
+      "field": "total_amount",
+      "target_tables": ["orders"]
+    },
+    "ground_truth": "SELECT AVG(total_amount) FROM orders;"
+  },
+  {
+    "id": 100,
+    "question": "How many employees earn more than the average salary?",
+    "dsl": {
+      "operation": "nested_query",
+      "output_fields": ["COUNT(*)"],
+      "target_tables": ["employee"],
+      "constraints": {
+        "field": "salary",
+        "comparison": "greater_than_subquery",
+        "subquery": "SELECT AVG(salary) FROM employee"
+      }
+    },
+    "ground_truth": "SELECT COUNT(*) FROM employee WHERE salary > (SELECT AVG(salary) FROM employee);"
+  }
+]
